@@ -27,7 +27,11 @@ and the original React UI adapted for phones.
 - Saving to public `Downloads/` via MediaStore/SAF (files go to the app's external
   `Android/data/dev.prism.manager/files/Download` folder)
 
-## Building (Pixel 7 Pro / arm64-v8a)
+## Building (arm64-v8a)
+
+The build targets `arm64-v8a`, the ABI of essentially all modern Android phones (Android 7.0+
+/ API 24+). It was developed and tested on a Pixel 7 Pro; other arm64 devices should work
+the same.
 
 Requirements:
 - Rust (stable) with the `aarch64-linux-android` target
