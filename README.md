@@ -2,11 +2,21 @@
   <img src="assets/brand/png/app-icon-256.png" width="120" alt="Prism">
 </p>
 
+> **Unofficial Android port.** This repository is a community fork of
+> [FortoGraphy/prism-download-manager](https://github.com/FortoGraphy/prism-download-manager):
+> the original Rust download engine and React UI, extended with a Tauri 2 Android shell,
+> a phone layout, share-sheet / Firefox download chooser integration, a foreground service
+> for background downloads and a size-optimised release build (~22 MB APK).
+>
+> **Status, build steps and known limits: [ANDROID.md](ANDROID.md).**
+> The desktop instructions below still apply to the upstream project.
+
 <h1 align="center">Prism</h1>
 
 <p align="center">
   <b>One beam. Many rays.</b><br>
-  The fast, beautiful, open-source download manager for Windows, macOS and Linux.
+  The fast, beautiful, open-source download manager — now on Android (arm64).<br>
+  <sub>Desktop (Windows, macOS, Linux) by the upstream Prism project.</sub>
 </p>
 
 <p align="center">
@@ -17,18 +27,18 @@
   <a href="https://discord.gg/ftQqvC27PB"><img alt="Join the Prism Discord" src="https://img.shields.io/badge/Discord-Join%20us-5865F2?style=flat-square&logo=discord&logoColor=white"></a>
   <a href="LICENSE"><img alt="MIT License" src="https://img.shields.io/badge/license-MIT-2ecc71?style=flat-square"></a>
   <img alt="Platforms" src="https://img.shields.io/badge/Windows%20·%20macOS%20·%20Linux-555?style=flat-square">
+  <img alt="Android port" src="https://img.shields.io/badge/Android-arm64-3ddc84?style=flat-square&logo=android&logoColor=white">
 </p>
 
 <p align="center">
-  <a href="https://github.com/FortoGraphy/prism-download-manager/releases/latest"><b>⬇&nbsp;Download</b></a> ·
-  <a href="https://prismdl.site/"><b>Website</b></a> ·
+  <a href="ANDROID.md"><b>📱 Android build &amp; install</b></a> ·
+  <a href="https://github.com/FortoGraphy/prism-download-manager/releases/latest"><b>⬇&nbsp;Desktop downloads (upstream)</b></a> ·
+  <a href="https://prismdl.site/"><b>Website (upstream)</b></a> ·
   <a href="https://prismdl.site/demo/"><b>🖱&nbsp;Try&nbsp;the&nbsp;live&nbsp;demo</b></a> ·
   <a href="https://youtu.be/IkZu0XN2lLQ"><b>▶&nbsp;Watch&nbsp;the&nbsp;film</b></a> ·
   <a href="docs/guide/installation.md">Install&nbsp;guide</a> ·
-  <a href="docs/guide/browser-extension.md">Browser&nbsp;extension</a> ·
   <a href="docs/guide/agents-and-command-line.md">AI&nbsp;agents&nbsp;&amp;&nbsp;CLI</a> ·
-  <a href="https://discord.gg/ftQqvC27PB"><b>💬&nbsp;Discord</b></a> ·
-  <a href="https://ko-fi.com/prismdownloadmanager"><b>☕&nbsp;Buy&nbsp;me&nbsp;a&nbsp;beam</b></a>
+  <a href="https://discord.gg/ftQqvC27PB"><b>💬&nbsp;Discord (upstream)</b></a>
 </p>
 
 <p align="center">
