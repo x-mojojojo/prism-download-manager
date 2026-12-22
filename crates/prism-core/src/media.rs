@@ -157,6 +157,16 @@ impl Core {
     /// Read files for the Tools window. ffmpeg is downloaded first if there's none; a file
     /// that can't be read comes back with its problem.
     pub async fn media_inspect(&self, paths: Vec<PathBuf>) -> Vec<MediaInfo> {
+        // Android has no managed FFmpeg yet: no probing, so the Tools window offers ZIP only.
+        #[cfg(target_os = "android")]
+        {
+            return paths
+                .iter()
+                .map(|p| MediaInfo::other(p, file_size(p)))
+                .collect();
+        }
+        #[cfg(not(target_os = "android"))]
+        {
         let needs_probe = paths
             .iter()
             .any(|p| media::kind_by_name(p) != MediaKind::Other);
@@ -186,6 +196,7 @@ impl Core {
             out.push(info);
         }
         out
+        }
     }
 
     /// The "Make smaller" estimate for each file (no work done).
@@ -232,6 +243,13 @@ impl Core {
         };
         if paths.iter().all(|p| p.is_empty()) {
             return Err(anyhow!("no files"));
+        }
+        // Android has no managed FFmpeg yet, so only ZIP (pure Rust) can run there.
+        #[cfg(target_os = "android")]
+        if !matches!(ops, MediaOp::Zip) {
+            return Err(anyhow!(
+                "converting needs FFmpeg, which isn't available on Android yet"
+            ));
         }
         let mut started = Vec::new();
         for inputs in paths.into_iter().filter(|p| !p.is_empty()) {

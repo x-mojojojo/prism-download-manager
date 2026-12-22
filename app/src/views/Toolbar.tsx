@@ -8,6 +8,7 @@ import { formatBytes } from "../lib/format";
 import { t, tk } from "../lib/i18n";
 import { canPause, canResume, displayName } from "../lib/present";
 import { useApp } from "../lib/store";
+import { useDrawer } from "../lib/drawer";
 import { attempt, useUi } from "../lib/ui";
 import { win } from "../lib/win";
 import { keyLabel } from "../lib/platform";
@@ -57,16 +58,17 @@ export function Toolbar() {
       {/* The buttons that don't fit a narrow window (or long labels) drop out of sight; the
           search and the window buttons always stay (#182), and Settings in the compact view. */}
       <div className="toolbar__tools" data-tauri-drag-region>
+      <IconButton icon="sidebar" className="mobile-only" label={t("Menu")} onClick={() => useDrawer.getState().toggle()} />
       <button type="button" className="btn btn--primary" onClick={actions.openAddUrl} data-tip={t("Add a download address")} data-kbd="Ctrl N">
         <Icon name="plus" size={16} strokeWidth={2} />
         {t("Add URL")}
       </button>
-      <IconButton icon="resume" label={t("Resume")} kbd="Space" disabled={!anyResumable} onClick={() => actions.resume(selection)} />
-      <IconButton icon="pause" label={t("Pause")} kbd="Space" disabled={!anyPausable} onClick={() => actions.pause(selection)} />
+      <IconButton icon="resume" className="mobile-keep" label={t("Resume")} kbd="Space" disabled={!anyResumable} onClick={() => actions.resume(selection)} />
+      <IconButton icon="pause" className="mobile-keep" label={t("Pause")} kbd="Space" disabled={!anyPausable} onClick={() => actions.pause(selection)} />
       {show("start-all") && <IconButton icon="start-all" label={t("Start all")} disabled={!hasStartable} onClick={actions.resumeAll} />}
       {show("stop-all") && <IconButton icon="stop-all" label={t("Stop all")} disabled={!hasStoppable} onClick={actions.pauseAll} />}
       <span className="tb-sep" />
-      <IconButton icon="delete" label={t("Delete")} kbd="Del" disabled={!selection.length} onClick={() => actions.requestDelete(selection)} />
+      <IconButton icon="delete" className="mobile-keep" label={t("Delete")} kbd="Del" disabled={!selection.length} onClick={() => actions.requestDelete(selection)} />
       {show("remove-completed") && (
         <IconButton icon="delete-completed" label={t("Remove completed from the list")} disabled={!hasFinished} onClick={() => void attempt(api.removeCompleted(), t("Could not remove completed downloads"))} />
       )}

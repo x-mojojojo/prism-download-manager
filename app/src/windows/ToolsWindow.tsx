@@ -4,6 +4,7 @@ import { ProgressBar } from "../components/Visuals";
 import { WindowFrame } from "../components/WindowFrame";
 import { Icon } from "../design/icons";
 import { api, inTauri, onAppEvent, onCoreEvent } from "../lib/api";
+import { IS_ANDROID } from "../lib/overlay";
 import { formatBytes } from "../lib/format";
 import { t } from "../lib/i18n";
 import {
@@ -491,7 +492,7 @@ export default function ToolsWindow({ request }: { request: ToolsRequest }) {
       </div>
 
       <footer className="dialog__footer">
-        {ffmpegMissing && !fetching && <span className="t-small text-tertiary tools__note">{t("The first time, Prism downloads the converter (FFmpeg).")}</span>}
+        {ffmpegMissing && !fetching && !IS_ANDROID && <span className="t-small text-tertiary tools__note">{t("The first time, Prism downloads the converter (FFmpeg).")}</span>}
         <span className="spacer" />
         <button type="button" className="btn btn--ghost" onClick={() => void win.close()}>
           {t("Close")}

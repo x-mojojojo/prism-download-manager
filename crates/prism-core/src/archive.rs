@@ -1093,7 +1093,22 @@ impl<R: BufRead> Read for ZstdFrames<R> {
     }
 }
 
+/// Android: the UnRAR C++ library does not build with the NDK; RAR is unsupported there.
+#[cfg(target_os = "android")]
+mod rar {
+    use super::*;
+
+    pub(super) fn encrypted(_first: &Path) -> Res<bool> {
+        Ok(false)
+    }
+
+    pub(super) fn extract(_first: &Path, _out: &mut Out, _password: Option<&str>) -> Res<()> {
+        Err(ExtractError::Unsupported("RAR extraction is not supported on Android".into()))
+    }
+}
+
 /// RAR through RARLAB's UnRAR library (the `unrar` crate).
+#[cfg(not(target_os = "android"))]
 mod rar {
     use super::*;
     use unrar::error::{Code, UnrarError, When};

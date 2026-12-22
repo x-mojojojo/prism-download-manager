@@ -3,6 +3,7 @@
 // an in-memory demo backend instead.
 
 import type { MediaFile, MediaJob, MediaRequest, ShrinkPlan, ToolsRequest } from "./media";
+import { mobileDetails, mobileSend, mobileTools, mobileWindow } from "./overlay";
 import type {
   BatchInfo,
   Bootstrap,
@@ -244,8 +245,8 @@ export const api = {
   /** Removes finished jobs; returns the ones left. */
   mediaClear: () => invoke<MediaJob[]>("media_clear"),
   /** Opens (or brings forward) the Tools window for a tab, files and a size. */
-  openTools: (request: ToolsRequest) => invoke<void>("open_tools", { request }),
-  openSend: (paths: string[]) => invoke<void>("open_send", { paths }),
+  openTools: (request: ToolsRequest) => (mobileTools(request) ? Promise.resolve() : invoke<void>("open_tools", { request })),
+  openSend: (paths: string[]) => (mobileSend(paths) ? Promise.resolve() : invoke<void>("open_send", { paths })),
   announcementsFeed: () => invoke<unknown>("announcements_feed"),
   announcementsCheck: () => invoke<unknown>("announcements_check"),
   openFile: (path: string) => invoke<void>("open_file", { path }),
@@ -339,8 +340,13 @@ export const api = {
   repairIntegration: () => invoke<IntegrationStatus>("repair_integration"),
   extensionDir: () => invoke<string | null>("extension_dir"),
 
-  openDetails: (id: string) => invoke<void>("open_details", { id }),
-  openWindow: (kind: string, id?: string) => invoke<void>("open_window", { kind, id }),
+  openDetails: (id: string) => (mobileDetails(id) ? Promise.resolve() : invoke<void>("open_details", { id })),
+  openWindow: (kind: string, id?: string) =>
+    mobileWindow(kind, id) ? Promise.resolve() : invoke<void>("open_window", { kind, id }),
+  /** Android: keeps the download process alive in a foreground service while anything is active. */
+  setBackgroundActive: (active: boolean) => invoke<void>("set_background_active", { active }),
+  /** Android: a link shared to Prism or opened with it (null when there is none). */
+  takeSharedUrl: () => invoke<string | null>("take_shared_url"),
   toggleMini: () => invoke<boolean>("toggle_mini"),
   /** Closes the calling window for good (hidden first on macOS, #233). */
   disposeWindow: () => invoke<void>("dispose_window"),

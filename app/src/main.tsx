@@ -8,11 +8,14 @@ import "./styles/main.css";
 import "./styles/windows.css";
 import "./styles/sheets.css";
 import "./styles/guide.css";
+import "./styles/mobile.css";
 import { App } from "./App";
 import { IS_MAC, IS_WINDOWS } from "./lib/platform";
+import { IS_ANDROID } from "./lib/overlay";
 
 // Which corners windows have (see shell.css).
 document.documentElement.dataset.os = IS_MAC ? "mac" : IS_WINDOWS ? "windows" : "linux";
+if (IS_ANDROID) document.documentElement.dataset.mobile = "1";
 
 const NOT_TEXT = new Set(["button", "checkbox", "color", "file", "hidden", "image", "radio", "range", "reset", "submit"]);
 

@@ -1,5 +1,6 @@
 // Current-window controls. All are no-ops outside Tauri (browser preview).
 
+import { IS_ANDROID, useOverlay } from "./overlay";
 import { api, inTauri } from "./api";
 import { demoHost } from "./demoHost";
 
@@ -11,6 +12,8 @@ async function current() {
 
 export const win = {
   show: async () => {
+    // Android overlays are already on screen; there is no native window to show.
+    if (IS_ANDROID) return;
     const w = await current();
     if (w) {
       await w.show();
@@ -18,8 +21,13 @@ export const win = {
     }
   },
   /** Closes this window for good (dialogs are destroyed, not kept hidden); the main window
-   * goes through the normal close request (to the tray, if enabled). */
-  close: async () => {
+   * goes through the normal close request (to the tray, if enabled). On Android a secondary
+   * window is an overlay: `kind` closes that one (the top one when omitted). */
+  close: async (kind?: string) => {
+    if (IS_ANDROID && useOverlay.getState().stack.length > 0) {
+      useOverlay.getState().close(kind);
+      return;
+    }
     demoHost()?.close(window);
     const w = await current();
     if (!w) return;

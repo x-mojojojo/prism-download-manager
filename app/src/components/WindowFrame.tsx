@@ -54,7 +54,7 @@ export function WindowFrame({ kind, title, icon, actions, onClose, minimizable, 
     return () => window.clearTimeout(timer);
   }, []);
 
-  const close = onClose ?? (() => void win.close());
+  const close = onClose ?? (() => void win.close(kind));
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.key === "Escape" && !e.defaultPrevented && !document.querySelector(".modal-scrim, .menu--floating")) close();

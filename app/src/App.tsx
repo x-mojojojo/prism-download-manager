@@ -7,9 +7,12 @@ import { setCalendar, setLanguage, t } from "./lib/i18n";
 import { applyPreviewParams } from "./lib/previewParams";
 import { type Route, parseRoute } from "./lib/route";
 import { patchSettings } from "./lib/actions";
-import { api } from "./lib/api";
+import { setSharedUrl } from "./lib/share";
+import { IS_ANDROID, useOverlay } from "./lib/overlay";
+import { api, inTauri } from "./lib/api";
 import { watchAsleep } from "./lib/asleep";
 import { useApp } from "./lib/store";
+import { isActive } from "./lib/store";
 import { attempt } from "./lib/ui";
 import { stepScale } from "./lib/zoom";
 import { MainWindow } from "./views/MainWindow";
@@ -91,7 +94,9 @@ function useZoomKeys() {
 
 export function App() {
   const [route, setRoute] = useState(() => parseRoute(location.hash));
+  const overlay = useOverlay((s) => s.stack[s.stack.length - 1]);
   const ready = useApp((s) => s.ready);
+  const anyActive = useApp((s) => Object.values(s.items).some((i) => isActive(i.status)));
   // Lightweight mode (#396) reduces motion too.
   const reduced = useApp((s) => (s.settings?.appearance.lightweight ? "reduced" : s.settings?.appearance.motion));
   // Set before the views render; changing the language or calendar remounts them in the new one.
@@ -107,9 +112,55 @@ export function App() {
     return () => window.removeEventListener("hashchange", on);
   }, []);
 
+  // Android: the backend asks for a dialog (capture, batch, video, complete, torrent, model…)
+  // and the single webview opens it as an overlay.
   useEffect(() => {
-    document.documentElement.dataset.window = route.name;
-  }, [route.name]);
+    if (!inTauri || !IS_ANDROID) return;
+    let unlisten: (() => void) | undefined;
+    void import("@tauri-apps/api/event")
+      .then(({ listen }) =>
+        listen<string>("open-window", (e) => {
+          useOverlay.getState().push(parseRoute(e.payload));
+        }),
+      )
+      .then((f) => {
+        unlisten = f;
+      });
+    return () => unlisten?.();
+  }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.window = overlay?.route.name ?? route.name;
+  }, [route.name, overlay?.route.name]);
+
+  // Android: a foreground service keeps the process alive while downloads are active.
+  useEffect(() => {
+    if (!inTauri || !IS_ANDROID || !ready) return;
+    void api.setBackgroundActive(anyActive).catch(() => {});
+  }, [anyActive, ready]);
+
+  // Android: a link shared to Prism (share sheet) or opened with it (VIEW) opens Add URL.
+  useEffect(() => {
+    if (!inTauri || !IS_ANDROID || !ready) return;
+    const check = () => {
+      void api
+        .takeSharedUrl()
+        .then((url) => {
+          if (!url) return;
+          setSharedUrl(url);
+          useOverlay.getState().push({ name: "addurl" });
+        })
+        .catch(() => {});
+    };
+    check();
+    const onVisible = () => document.visibilityState === "visible" && check();
+    window.addEventListener("focus", check);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.removeEventListener("focus", check);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [ready]);
 
   // The tray menu and notifications follow the language the main window uses.
   useEffect(() => {
@@ -122,6 +173,15 @@ export function App() {
         <Suspense fallback={null}>
           <View key={`${lang}-${cal}`} route={route} />
         </Suspense>
+      )}
+      {ready && overlay && (
+        <div className="android-overlay" role="dialog" aria-modal="true">
+          <div className="android-overlay__card">
+            <Suspense fallback={null}>
+              <View key={`${lang}-${cal}-${overlay.key}`} route={overlay.route} />
+            </Suspense>
+          </div>
+        </div>
       )}
       <TooltipHost />
       <MenuHost />

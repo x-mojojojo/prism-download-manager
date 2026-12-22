@@ -7,6 +7,7 @@ import { api } from "../lib/api";
 import { t } from "../lib/i18n";
 import { isTorrentLink, looksLikeUrl } from "../lib/present";
 import { hexEncode } from "../lib/route";
+import { takeSharedUrl } from "../lib/share";
 import { readClipboardText, win } from "../lib/win";
 
 export default function AddUrlWindow() {
@@ -18,6 +19,11 @@ export default function AddUrlWindow() {
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
+    const shared = takeSharedUrl();
+    if (shared) {
+      setUrl(shared);
+      return;
+    }
     void readClipboardText().then((text) => {
       const v = text.trim();
       if (looksLikeUrl(v)) setUrl((cur) => cur || v);
@@ -37,7 +43,7 @@ export default function AddUrlWindow() {
       if (model) await api.openWindow("model", hexEncode(url.trim()));
       else if (torrent) await api.openWindow("torrent", hexEncode(url.trim()));
       else await api.addUrl({ url: url.trim(), username: auth ? user : undefined, password: auth ? pass : undefined });
-      await win.close();
+      await win.close("addurl");
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
     } finally {
@@ -80,7 +86,7 @@ export default function AddUrlWindow() {
       </div>
       <footer className="dialog__footer">
         <span className="spacer" />
-        <button type="button" className="btn btn--ghost" onClick={() => void win.close()}>
+        <button type="button" className="btn btn--ghost" onClick={() => void win.close("addurl")}>
           {t("Cancel")}
         </button>
         <button type="button" className="btn btn--primary" disabled={!valid || busy} onClick={submit}>

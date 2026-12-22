@@ -13,6 +13,7 @@ import { Ring } from "../lib/ring";
 import { type AppState, counts, useApp, type View } from "../lib/store";
 import { openSend, openTools, selectedFilePaths, selectedMediaPaths } from "../lib/tools";
 import { attempt, useUi } from "../lib/ui";
+import { useDrawer } from "../lib/drawer";
 import { openFolderLabel } from "../lib/platform";
 
 const same = (a: View, b: View) => a.kind === b.kind && ("id" in a ? a.id : "") === ("id" in b ? b.id : "");
@@ -163,7 +164,14 @@ export function Sidebar() {
   };
 
   return (
-    <aside className="sidebar glass" aria-label={t("Library")} data-collapsed={rail || undefined}>
+    <aside
+      className="sidebar glass"
+      aria-label={t("Library")}
+      data-collapsed={rail || undefined}
+      onClick={(e) => {
+        if ((e.target as HTMLElement).closest(".side-item, .side-section__add, .side-foot__status")) useDrawer.getState().set(false);
+      }}
+    >
       <div className="brand" data-tauri-drag-region>
         <BrandTile size={28} />
         <span className="brand__name" data-tauri-drag-region>

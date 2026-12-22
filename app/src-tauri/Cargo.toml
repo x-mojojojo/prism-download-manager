@@ -11,6 +11,11 @@ default-run = "prism"
 name = "prism"
 path = "src/main.rs"
 
+[lib]
+name = "prism_app_lib"
+path = "src/lib.rs"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
 [build-dependencies]
 tauri-build = { version = "2.7", features = [] }
 
@@ -19,17 +24,11 @@ prism-core = { workspace = true }
 prism-native-host = { path = "../../crates/prism-native-host" }
 prism-torrent = { path = "../../crates/prism-torrent" }
 prism-send = { path = "../../crates/prism-send" }
-tauri = { version = "2.12", features = ["tray-icon", "image-png", "macos-private-api"] }
-tauri-plugin-single-instance = "2.5"
+tauri = { version = "2.12", features = ["macos-private-api"] }
 tauri-plugin-notification = "2.6"
-tauri-plugin-autostart = "2.7"
 tauri-plugin-dialog = "2.8"
 tauri-plugin-opener = "2.7"
-tauri-plugin-window-state = "2.5"
-tauri-plugin-global-shortcut = "2.4"
-tauri-plugin-updater = "2"
 tauri-plugin-process = "2"
-window-vibrancy = "0.8"
 tokio = { workspace = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
@@ -38,6 +37,21 @@ tracing = { workspace = true }
 tracing-subscriber = { workspace = true }
 tracing-appender = "0.2"
 url = { workspace = true }
+
+[target.'cfg(target_os = "android")'.dependencies]
+# HTTPS certificate checking: rustls-platform-verifier needs the JVM + a Context there.
+jni = "0.22"
+ndk-context = "0.1"
+rustls-platform-verifier = "0.7"
+
+[target.'cfg(not(target_os = "android"))'.dependencies]
+tauri = { version = "2.12", features = ["macos-private-api", "tray-icon", "image-png"] }
+tauri-plugin-single-instance = "2.5"
+tauri-plugin-autostart = "2.7"
+tauri-plugin-window-state = "2.5"
+tauri-plugin-global-shortcut = "2.4"
+tauri-plugin-updater = "2"
+window-vibrancy = "0.8"
 arboard = { version = "3.6", default-features = false }
 
 [dev-dependencies]

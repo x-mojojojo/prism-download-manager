@@ -1,7 +1,11 @@
 /target
 **/node_modules
 **/dist
-/app/src-tauri/gen
+# Tauri's generated Android project is committed (it carries the port's Kotlin/manifest
+# changes); build output and keys are not.
+/app/src-tauri/gen/*
+!/app/src-tauri/gen/android
+/app/src-tauri/gen/android/prism-release.keystore
 /app/src-tauri/target
 /extension/build
 /packaging/out

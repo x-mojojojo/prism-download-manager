@@ -15,6 +15,7 @@ import { clickSelect, dragSelect, type MoveKey, moveSelect } from "../lib/select
 import { api } from "../lib/api";
 import { archiveNote, archiveStatus, extractProblem } from "../lib/archive";
 import { useApp, useCategoriesShown } from "../lib/store";
+import { IS_ANDROID } from "../lib/overlay";
 import { attempt, useUi } from "../lib/ui";
 import { EmptyState } from "./EmptyState";
 import { itemMenu } from "./itemMenu";
@@ -22,7 +23,7 @@ import { columnMenu } from "./TitleRow";
 import { useVisibleIds } from "./useListing";
 import { showInFolderLabel } from "../lib/platform";
 
-const ROW = { comfortable: 44, compact: 30 } as const;
+const ROW = IS_ANDROID ? { comfortable: 56, compact: 40 } : { comfortable: 44, compact: 30 };
 
 export function DownloadTable() {
   const ids = useVisibleIds();
@@ -584,6 +585,12 @@ const Row = memo(function Row({
       style={{ transform: `translateY(${top}px)` }}
       onMouseDown={(e) => onMouseDown(e, id)}
       onDoubleClick={() => actions.activate(id)}
+      onClick={(e) => {
+        // Phones have no double-click: a tap on the row opens it (details, or the file).
+        if (!IS_ANDROID) return;
+        if ((e.target as HTMLElement).closest("button, .chk, a, input")) return;
+        actions.activate(id);
+      }}
       onContextMenu={(e) => onContextMenu(e, id)}
       onDragOver={
         reorder &&

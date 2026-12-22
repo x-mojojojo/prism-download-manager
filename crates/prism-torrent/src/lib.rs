@@ -246,9 +246,19 @@ impl TorrentEngine {
         default_output: PathBuf,
         proxy: Option<String>,
     ) -> Result<Self> {
+        // librqbit's default DHT persistence uses the OS config directory, which Android lacks:
+        // keep the DHT state in the session folder instead.
+        let dht_file = state_dir.join("dht.json");
         let opts = |listen| SessionOptions {
             connect: proxy.clone().map(|url| ConnectionOptions {
                 proxy_url: Some(url),
+                ..Default::default()
+            }),
+            dht: Some(librqbit::DhtSessionConfig {
+                persistence: Some(librqbit::dht::DhtPersistenceConfig {
+                    dump_interval: None,
+                    config_filename: Some(dht_file.clone()),
+                }),
                 ..Default::default()
             }),
             listen,

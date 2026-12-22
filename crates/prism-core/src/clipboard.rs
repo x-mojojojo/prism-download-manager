@@ -60,6 +60,14 @@ impl ClipboardMonitor {
         F: Fn(Vec<String>) + Send + 'static,
     {
         let stop = Arc::new(AtomicBool::new(false));
+        // arboard has no Android backend; the shell feeds the clipboard through the share sheet.
+        #[cfg(target_os = "android")]
+        {
+            let _ = (extensions, on_urls);
+            return Self { stop };
+        }
+        #[cfg(not(target_os = "android"))]
+        {
         let flag = stop.clone();
         std::thread::Builder::new()
             .name("prism-clipboard".into())
@@ -101,6 +109,8 @@ impl ClipboardMonitor {
                 }
             })
             .expect("spawn clipboard thread");
+        // end cfg(not(android))
+        }
         Self { stop }
     }
 }

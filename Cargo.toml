@@ -47,10 +47,12 @@ prism-core = { path = "crates/prism-core" }
 prism-video = { path = "crates/prism-video" }
 
 [profile.release]
-lto = "thin"
-codegen-units = 4
+# Smallest native library: size-focused optimization, full LTO, no unwinding tables.
+lto = true
+codegen-units = 1
 strip = true
-opt-level = 3
+opt-level = "z"
+panic = "abort"
 
 [profile.dev.package."*"]
 opt-level = 2

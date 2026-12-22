@@ -449,6 +449,12 @@ pub async fn open_file(app: AppHandle, path: PathBuf) -> CmdResult<()> {
     if !path.is_file() {
         return Err("The file isn’t there any more".into());
     }
+    #[cfg(target_os = "android")]
+    {
+        let _ = app;
+        return crate::open_path_native(&path);
+    }
+    #[cfg(not(target_os = "android"))]
     app.opener()
         .open_path(path.to_string_lossy(), None::<&str>)
         .map_err(err)
@@ -545,6 +551,12 @@ pub async fn item_details(core: State<'_, Core>, id: String) -> CmdResult<Option
 #[tauri::command]
 pub async fn open_item(core: State<'_, Core>, app: AppHandle, id: String) -> CmdResult<()> {
     let item = core.item(&id).ok_or("unknown item")?;
+    #[cfg(target_os = "android")]
+    {
+        let _ = app;
+        return crate::open_path_native(&item.path());
+    }
+    #[cfg(not(target_os = "android"))]
     app.opener()
         .open_path(item.path().to_string_lossy(), None::<&str>)
         .map_err(err)
@@ -734,6 +746,12 @@ pub async fn open_path(app: AppHandle, path: PathBuf) -> CmdResult<()> {
     if !path.exists() {
         std::fs::create_dir_all(&path).map_err(err)?;
     }
+    #[cfg(target_os = "android")]
+    {
+        let _ = app;
+        return crate::open_path_native(&path);
+    }
+    #[cfg(not(target_os = "android"))]
     app.opener()
         .open_path(path.to_string_lossy(), None::<&str>)
         .map_err(err)
@@ -1111,6 +1129,13 @@ pub async fn show_main(app: AppHandle) -> CmdResult<()> {
 
 #[tauri::command]
 pub async fn set_autostart(app: AppHandle, enabled: bool) -> CmdResult<bool> {
+    #[cfg(target_os = "android")]
+    {
+        let _ = (app, enabled);
+        Err("not supported on Android".into())
+    }
+    #[cfg(not(target_os = "android"))]
+    {
     use tauri_plugin_autostart::ManagerExt;
     if let Some(result) = crate::packaged::set_autostart(enabled) {
         return result;
@@ -1122,6 +1147,7 @@ pub async fn set_autostart(app: AppHandle, enabled: bool) -> CmdResult<bool> {
         crate::appimage::fix_autostart_entry(&app.package_info().name);
     }
     al.is_enabled().map_err(err)
+    }
 }
 
 #[tauri::command]
@@ -1136,18 +1162,33 @@ pub async fn free_space(path: PathBuf) -> CmdResult<Option<u64>> {
 
 #[tauri::command]
 pub async fn clipboard_read() -> CmdResult<String> {
+    #[cfg(target_os = "android")]
+    {
+        Ok(String::new())
+    }
+    #[cfg(not(target_os = "android"))]
+    {
     Ok({
         arboard::Clipboard::new()
             .and_then(|mut c| c.get_text())
             .unwrap_or_default()
     })
+    }
 }
 
 #[tauri::command]
 pub async fn clipboard_write(text: String) -> CmdResult<()> {
+    #[cfg(target_os = "android")]
+    {
+        let _ = text;
+        Err("not supported on Android yet".into())
+    }
+    #[cfg(not(target_os = "android"))]
+    {
     arboard::Clipboard::new()
         .and_then(|mut c| c.set_text(text))
         .map_err(err)
+    }
 }
 
 #[tauri::command]

@@ -5,6 +5,8 @@ import { win } from "../lib/win";
 import { Icon } from "../design/icons";
 import { actions } from "../lib/actions";
 import { api, onAppEvent } from "../lib/api";
+import { IS_ANDROID } from "../lib/overlay";
+import { useDrawer } from "../lib/drawer";
 import { t } from "../lib/i18n";
 import { useApp } from "../lib/store";
 import { attempt, toast, useUi } from "../lib/ui";
@@ -36,8 +38,16 @@ export function MainWindow() {
   const dragOver = useUi((s) => s.dragOver);
   // Settings › Appearance › "Compact view": just the list (no sidebar, details pane or tips).
   const compact = useApp((s) => s.settings?.appearance.compactView ?? false);
-  const detailsOpen = bottomOpen && !compact;
+  // Phones have no room for the details pane: it lives in the details overlay instead.
+  const detailsOpen = bottomOpen && !compact && !IS_ANDROID;
   const rail = useUi((s) => s.sidebarCollapsed);
+  const drawerOpen = useDrawer((s) => s.open);
+  const view = useApp((s) => s.view);
+
+  // Picking another view (or another item in the list) closes the drawer.
+  useEffect(() => {
+    useDrawer.getState().set(false);
+  }, [view]);
 
   useEffect(() => {
     // Shown after the first paint, unless Prism started in the background (autostart) or
@@ -94,7 +104,15 @@ export function MainWindow() {
   };
 
   return (
-    <div className={compact ? "win canvas win--compact" : rail ? "win canvas win--rail" : "win canvas"} onDragOver={onDragOver} onDragLeave={onDragLeave} onDrop={onDrop}>
+    <div
+      className={`win canvas${compact ? " win--compact" : rail ? " win--rail" : ""}${drawerOpen ? " drawer-open" : ""}`}
+      onDragOver={onDragOver}
+      onDragLeave={onDragLeave}
+      onDrop={onDrop}
+    >
+      {drawerOpen && (
+        <button type="button" className="drawer-scrim" aria-label={t("Close menu")} onClick={() => useDrawer.getState().set(false)} />
+      )}
       {!compact && <Sidebar />}
       <main className="sheet" style={{ ["--bottom-h" as string]: detailsOpen ? `${bottomHeight}px` : "0px" }}>
         <Toolbar />

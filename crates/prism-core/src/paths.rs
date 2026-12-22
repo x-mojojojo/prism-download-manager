@@ -56,6 +56,9 @@ pub fn tools_dir() -> PathBuf {
 /// Default folder for finished downloads (`~/Downloads/Prism` style is avoided:
 /// IDM users expect category sub-folders directly under Downloads).
 pub fn default_download_dir() -> PathBuf {
+    if let Some(dir) = std::env::var_os("PRISM_DOWNLOAD_DIR") {
+        return PathBuf::from(dir);
+    }
     dirs::download_dir()
         .or_else(|| dirs::home_dir().map(|h| h.join("Downloads")))
         .unwrap_or_else(|| PathBuf::from("."))
